@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav" aria-label="Primary navigation">
+    <ul>
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/animals}">All animals</a></li>
+        <li><a th:href="@{/animals/new}">Add animal</a></li>
+    </ul>
+</nav>
+</body>
+</html>

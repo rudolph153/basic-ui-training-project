@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+</head>
+<body>
+<main>
+    <h1>Sign in</h1>
+
+    <div th:if="${param.error}">Invalid username or password</div>
+
+    <form th:action="@{/login}" method="post">
+        <label for="username">Username</label><br>
+        <input id="username" type="text" name="username" required autofocus><br>
+
+        <label for="password">Password</label><br>
+        <input id="password" type="password" name="password" required><br>
+
+        <button type="submit">Log in</button>
+    </form>
+
+    <p><small>This is an example login page. To log in, please enter: <strong>admin</strong> / <strong>1234</strong></small></p><br>
+    <a th:href="@{/swagger-ui/index.html}">Swagger UI</a>
+</main>
+</body>
+</html>

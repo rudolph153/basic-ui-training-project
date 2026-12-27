@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add new animal</title>
+</head>
+<body>
+<header>
+    <nav th:replace="~{fragments/navigation :: nav}"></nav>
+</header>
+<main>
+    <h1>Add new animal</h1>
+    <form th:action="@{/animals}" th:object="${animalForm}" method="post">
+        <label for="name">Name:</label><br>
+        <input type="text" th:field="*{name}">
+        <span th:errors="*{name}">Name error</span><br>
+
+        <label for="type">Type:</label><br>
+            <select th:field="*{type}">
+                <option value="">Select animal type:</option>
+                <option th:each="t : ${animalTypes}"
+                        th:value="${t}"
+                        th:text="${t}">Type</option>
+            </select>
+        <span th:errors="*{type}">Type error</span><br>
+
+        <label for="breed">Breed:</label><br>
+        <input type="text" th:field="*{breed}"><br>
+
+        <label for="age">Age:</label><br>
+        <input type="number" th:field="*{age}">
+        <span th:errors="*{age}">Age error</span><br>
+
+        <label for="description">Description:</label><br>
+        <input type="text" th:field="*{description}"><br>
+
+        <label for="imageUrl">Image URL:</label><br>
+        <input type="url" th:field="*{imageUrl}"><br>
+
+        <button type="submit">Send</button>
+    </form>
+    <a th:href="@{/swagger-ui/index.html}">Swagger UI</a>
+</main>
+</body>
+</html>

@@ -1,5 +1,12 @@
 package lv.bootcamp.shelter.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lv.bootcamp.shelter.dto.AnimalCreateRequest;
 import lv.bootcamp.shelter.dto.AnimalResponse;
@@ -25,17 +32,28 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/animals")
+@Tag(name = "Animals", description = "REST API controller for checking and managing animals in shelter")
 public class AnimalApiController {
 
     private final AnimalService animalService;
 
     @GetMapping
+    @Operation(summary = "Get all animals", description = "Returns a list of all animals in the shelter.")
+    @ApiResponse(responseCode = "200", description = "List of animals returned")
     public List<AnimalResponse> findAll() {
         return animalService.findAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AnimalResponse> findById(@PathVariable Long id) {
+    @Operation(summary = "Find animal by id", description = "Returns specific animal by its unique id")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Animal found"),
+            @ApiResponse(responseCode = "404", description = "Animal not found", content = @Content)
+    })
+    public ResponseEntity<AnimalResponse> findById(
+            @Parameter(description = "Id of the animal", example = "1")
+            @PathVariable Long id
+    ) {
         return animalService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -45,6 +63,8 @@ public class AnimalApiController {
      * Lists adopted animals.
      */
     @GetMapping("/adopted")
+    @Operation(summary = "Get adopted animals", description = "Returns a list of animals marked as adopted")
+    @ApiResponse(responseCode = "200", description = "List of adopted animals returned")
     public List<AnimalResponse> findAdopted() {
         return animalService.findAdopted();
     }
@@ -54,6 +74,11 @@ public class AnimalApiController {
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Create new animal", description = "Creates a new animal record in shelter")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "New animal created"),
+            @ApiResponse(responseCode = "400", description = "Invalid request payload", content = @Content)
+    })
     public AnimalResponse create(@RequestBody @Valid AnimalCreateRequest request) {
         return animalService.create(request);
     }
@@ -62,7 +87,20 @@ public class AnimalApiController {
      * Adopts an animal
      */
     @PostMapping("/{id}/adopt")
-    public ResponseEntity<AnimalResponse> adopt(@PathVariable Long id) {
+    @Operation(summary = "Adopt an animal", description = "Mark the specific animal as adopted")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Animal adopted successfully"),
+            @ApiResponse(responseCode = "404", description = "Animal not found", content = @Content),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Animal is already adopted",
+                    content = @Content(schema = @Schema(implementation = String.class))
+            )
+    })
+    public ResponseEntity<AnimalResponse> adopt(
+            @Parameter(description = "Id of the animal", example = "1")
+            @PathVariable Long id
+    ) {
         return animalService.adopt(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
